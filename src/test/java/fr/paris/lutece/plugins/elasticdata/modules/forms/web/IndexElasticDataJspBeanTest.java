@@ -238,9 +238,12 @@ public class IndexElasticDataJspBeanTest extends LuteceTestCase
      * The list of the forms only shows the forms of the workgroups of the user, as the forms plugin does
      */
     @Test
-    public void testListHidesTheFormsOfOtherWorkgroups( )
+    public void testListHidesTheFormsOfOtherWorkgroups( ) throws AccessDeniedException
     {
-        String strHtml = _bean.getManageFromsIndexation( newRequest( ) );
+        MockHttpServletRequest request = newRequest( );
+        // the bean is request scoped: initialize it (user) in this test, never rely on a previous test
+        _bean.init( request, RIGHT );
+        String strHtml = _bean.getManageFromsIndexation( request );
 
         assertTrue( !strHtml.contains( _formOtherWorkgroup.getTitle( ) ), strHtml );
     }
