@@ -97,7 +97,7 @@ public class IndexElasticDataJspBean extends MVCAdminJspBean
     private static final String MARK_OPTIONAL_QUESTION_INDEXATION_LIST = "optional_question_indexation_list";
     private static final String MARK_OPTIONAL_STATUS_INDEXATION_LIST = "optional_status_indexation_list";
 
-    private static final String PROPERTY_PAGE_TITLE = "module.description";
+    private static final String PROPERTY_PAGE_TITLE = "module.elasticdata.forms.manage_elasticdata.title";
     protected static final String MESSAGE_SUCCESS_SAVE = "module.elasticdata.forms.modify.save.success";
     private static final String MESSAGE_ERROR_FORM_NOT_FOUND = "module.elasticdata.forms.modify.error.formNotFound";
 
