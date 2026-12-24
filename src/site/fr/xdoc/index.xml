@@ -11,6 +11,14 @@
             <subsection name="Introduction">
                 <p>Module de production de donn&amp;eacute;es de Forms pour ElasticSearch / Kibana</p>
             </subsection>
+            <subsection name="Configuration">
+                <p>
+                    Le d&#233;mon d'indexation compl&#232;te du plugin-elasticdata (<code>fullIndexingDaemon</code>, lanc&#233; au d&#233;marrage)
+                    n'indexe les r&#233;ponses aux formulaires que si <code>elasticdata-forms.formsDataSource.fullIndexingDaemon=true</code>
+                    (d&#233;faut <code>false</code> : l'indexation compl&#232;te se lance alors &#224; la main au back office). Avec true,
+                    chaque d&#233;marrage relance une indexation compl&#232;te des r&#233;ponses.
+                </p>
+            </subsection>
         </section>
     </body>
 </document>

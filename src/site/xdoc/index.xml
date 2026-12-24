@@ -11,6 +11,14 @@
             <subsection name="Introduction">
                 <p>ElasticSearch / Kibana forms supplier</p>
             </subsection>
+            <subsection name="Configuration">
+                <p>
+                    The full indexing daemon of plugin-elasticdata (<code>fullIndexingDaemon</code>, run on startup) only indexes the
+                    form responses when <code>elasticdata-forms.formsDataSource.fullIndexingDaemon=true</code> (default <code>false</code>:
+                    the full indexing is then started by hand in the back office). When it is true, each startup runs a full indexing
+                    of the form responses.
+                </p>
+            </subsection>
         </section>
     </body>
 </document>

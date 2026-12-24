@@ -118,12 +118,14 @@ public class FormsDataSource extends AbstractDataSource
     public FormsDataSource( @ConfigProperty( name = "elasticdata-forms.formsDataSource.id" ) String strDataSourceId,
     		@ConfigProperty( name = "elasticdata-forms.formsDataSource.name" ) String strDataSourceName,
     		@ConfigProperty( name = "elasticdata-forms.formsDataSource.targetIndexName" ) String strDataSourceTargetIndexName,
-    		@ConfigProperty( name = "elasticdata-forms.formsDataSource.mappings" ) String strDataSourceMappings )
+    		@ConfigProperty( name = "elasticdata-forms.formsDataSource.mappings" ) String strDataSourceMappings,
+    		@ConfigProperty( name = "elasticdata-forms.formsDataSource.fullIndexingDaemon", defaultValue = "false" ) boolean bFullIndexingDaemon )
     {
         setId( strDataSourceId );
         setName( strDataSourceName );
         setTargetIndexName( strDataSourceTargetIndexName );
         setMappings( strDataSourceMappings );
+        setFullIndexingDaemon( bFullIndexingDaemon );
     }
 
     @Override
