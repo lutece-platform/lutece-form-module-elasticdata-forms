@@ -64,7 +64,8 @@ import fr.paris.lutece.plugins.workflowcore.service.action.IActionService;
 import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceHistoryService;
 import fr.paris.lutece.plugins.workflowcore.service.state.IStateService;
 import fr.paris.lutece.portal.service.file.FileService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.util.url.UrlItem;
 
@@ -92,6 +93,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @ApplicationScoped
 public class FormsDataSource extends AbstractDataSource
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     @Inject
     private IActionService _actionService;
     @Inject
@@ -157,7 +159,7 @@ public class FormsDataSource extends AbstractDataSource
         }
         catch( InterruptedException | ExecutionException e )
         {
-            AppLogService.error( "Unexpected error during data objects ids retrieval", e );
+            LOGGER.error( "Unexpected error during data objects ids retrieval", e );
         }
         return result;
     }
@@ -205,7 +207,7 @@ public class FormsDataSource extends AbstractDataSource
         }
         catch( InterruptedException | ExecutionException e )
         {
-            AppLogService.error( "Unexpected error during data objects retrieval", e );
+            LOGGER.error( "Unexpected error during data objects retrieval", e );
         }
         
         return collResult;
