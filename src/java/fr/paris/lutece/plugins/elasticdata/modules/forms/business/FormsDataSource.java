@@ -83,7 +83,10 @@ import jakarta.enterprise.concurrent.ManagedExecutorService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * FormsDataSource
@@ -106,6 +109,8 @@ public class FormsDataSource extends AbstractDataSource
     private static final String DATA_SOURCE_NAME = "FormsDataSource";
     private static final String DOCUMENT_TYPE_NAME_FORM_RESPONSE = "formResponse";
     private static final String DOCUMENT_TYPE_NAME_FORM_RESPONSE_HISTORY = "formResponseHistory";
+    private static final String FIELD_FORM_RESPONSE_ID = "formResponseId";
+    private static final String FIELD_DOCUMENT_TYPE_NAME = "documentTypeName";
     private static final String RESSOURCE_TYPE = "FORMS_FORM_RESPONSE";
     private static final int SQL_MAX_SELECT_IN = 80;
     private static final String SUFFIX_FILE_URL = ".fileUrl";
@@ -220,6 +225,25 @@ public class FormsDataSource extends AbstractDataSource
     public boolean removesResourcesLeftOut( )
     {
         return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The history documents of the form responses. They are found by the identifier of the response: their rows may already be removed from the database.
+     */
+    @Override
+    public String getLinkedDocumentsQuery( List<String> listIdResource )
+    {
+        List<Integer> listIdFormResponse = listIdResource.stream( ).map( strId -> NumberUtils.toInt( strId, -1 ) ).filter( nId -> nId > 0 ).toList( );
+        if ( listIdFormResponse.isEmpty( ) )
+        {
+            return null;
+        }
+        JSONArray filter = new JSONArray( )
+                .put( new JSONObject( ).put( "terms", new JSONObject( ).put( FIELD_FORM_RESPONSE_ID, new JSONArray( listIdFormResponse ) ) ) )
+                .put( new JSONObject( ).put( "match", new JSONObject( ).put( FIELD_DOCUMENT_TYPE_NAME, DOCUMENT_TYPE_NAME_FORM_RESPONSE_HISTORY ) ) );
+        return new JSONObject( ).put( "bool", new JSONObject( ).put( "filter", filter ) ).toString( );
     }
 
     /**
