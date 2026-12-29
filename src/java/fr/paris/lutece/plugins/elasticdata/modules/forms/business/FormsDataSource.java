@@ -64,8 +64,6 @@ import fr.paris.lutece.plugins.workflowcore.service.action.IActionService;
 import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceHistoryService;
 import fr.paris.lutece.plugins.workflowcore.service.state.IStateService;
 import fr.paris.lutece.portal.service.file.FileService;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.util.url.UrlItem;
 
@@ -93,7 +91,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @ApplicationScoped
 public class FormsDataSource extends AbstractDataSource
 {
-    private static final Logger LOGGER = LogManager.getLogger( );
     @Inject
     private IActionService _actionService;
     @Inject
@@ -159,7 +156,7 @@ public class FormsDataSource extends AbstractDataSource
         }
         catch( InterruptedException | ExecutionException e )
         {
-            LOGGER.error( "Unexpected error during data objects ids retrieval", e );
+            throw readingFailed( "The ids of the form responses cannot be read", e );
         }
         return result;
     }
@@ -207,10 +204,28 @@ public class FormsDataSource extends AbstractDataSource
         }
         catch( InterruptedException | ExecutionException e )
         {
-            LOGGER.error( "Unexpected error during data objects retrieval", e );
+            throw readingFailed( "The form responses cannot be read", e );
         }
         
         return collResult;
+    }
+
+    /**
+     * Gives the exception that stops the indexing: a part of the responses must not be taken for all of them. The interruption of the thread is kept.
+     *
+     * @param strMessage
+     *            the message
+     * @param e
+     *            the failure
+     * @return the exception to throw
+     */
+    private static IllegalStateException readingFailed( String strMessage, Exception e )
+    {
+        if ( e instanceof InterruptedException )
+        {
+            Thread.currentThread( ).interrupt( );
+        }
+        return new IllegalStateException( strMessage, e );
     }
 
     /**
