@@ -211,6 +211,18 @@ public class FormsDataSource extends AbstractDataSource
     }
 
     /**
+     * {@inheritDoc}
+     * <p>
+     * A response removed, saved as a draft or whose status is not selected for the indexing leaves the index: each response has the document of its own
+     * identifier, and a failure of the reading is thrown.
+     */
+    @Override
+    public boolean removesResourcesLeftOut( )
+    {
+        return true;
+    }
+
+    /**
      * Gives the exception that stops the indexing: a part of the responses must not be taken for all of them. The interruption of the thread is kept.
      *
      * @param strMessage

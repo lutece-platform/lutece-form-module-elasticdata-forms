@@ -33,18 +33,29 @@
  */
 package fr.paris.lutece.plugins.elasticdata.modules.forms.service.listener;
 
+import org.apache.commons.lang3.math.NumberUtils;
+import org.apache.logging.log4j.LogManager;
+
 import fr.paris.lutece.plugins.elasticdata.modules.forms.business.FormsDataSource;
+import fr.paris.lutece.plugins.forms.business.FormResponse;
 import fr.paris.lutece.plugins.forms.business.form.search.IndexerAction;
 import fr.paris.lutece.plugins.forms.service.event.FormResponseEvent;
+import fr.paris.lutece.portal.business.event.ResourceEvent;
 import fr.paris.lutece.portal.service.event.EventAction;
 import fr.paris.lutece.portal.service.event.Type;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import fr.paris.lutece.util.sql.TransactionManager;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.ObservesAsync;
 import jakarta.inject.Inject;
 
 @ApplicationScoped
 public class FormResponseIndexerEventListener
 {
+    private static final RepeatedErrorLog REPEATED_ERRORS = new RepeatedErrorLog( LogManager.getLogger( ) );
+    private static final String KEY_QUEUE = "elasticdata-forms.queue";
+
     @Inject
     FormsDataSource _formsDataSource;
 
@@ -79,6 +90,44 @@ public class FormResponseIndexerEventListener
     public void deletedFormResponse( @ObservesAsync @Type(EventAction.REMOVE) FormResponseEvent event )
     {
     	indexFormResponse( event, IndexerAction.TASK_DELETE );
+    }
+
+    /**
+     * handle the change of a form response by a workflow action: an action that only changes the state fires no {@link FormResponseEvent}, and the state is
+     * indexed. The response is queued once the action is committed, and a failure is not given to the action.
+     *
+     * @param event
+     *            the resource event
+     */
+    public void updatedResource( @Observes @Type( EventAction.UPDATE ) ResourceEvent event )
+    {
+        String strIdResource = event.getIdResource( );
+
+        // the id may be a wildcard (action of a plugin on all the resources of a type)
+        if ( FormResponse.RESOURCE_TYPE.equals( event.getTypeResource( ) ) && NumberUtils.isDigits( strIdResource ) )
+        {
+            TransactionManager.runAfterCommit( null, ( ) -> queueFormResponse( strIdResource ) );
+        }
+    }
+
+    /**
+     * Queue the indexing of a form response changed by a workflow action
+     *
+     * @param strIdFormResponse
+     *            the id of the form response
+     */
+    private void queueFormResponse( String strIdFormResponse )
+    {
+        try
+        {
+            _formsDataSource.indexDocument( Integer.parseInt( strIdFormResponse ), IndexerAction.TASK_CREATE );
+            REPEATED_ERRORS.end( KEY_QUEUE );
+        }
+        catch( RuntimeException e )
+        {
+            REPEATED_ERRORS.errorWithoutMessages( KEY_QUEUE, "The form response " + strIdFormResponse
+                    + " changed by a workflow action is not queued: the Elasticsearch index keeps its previous state until its next change or the next full indexing", e );
+        }
     }
 
     private void indexFormResponse( FormResponseEvent event, int nIdTask )
