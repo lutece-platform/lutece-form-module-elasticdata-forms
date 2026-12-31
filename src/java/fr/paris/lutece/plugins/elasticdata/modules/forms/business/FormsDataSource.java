@@ -69,6 +69,7 @@ import fr.paris.lutece.util.url.UrlItem;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -449,7 +450,20 @@ public class FormsDataSource extends AbstractDataSource
         filter.setListIdResources( listIdDataObjects );
         filter.setResourceType( RESSOURCE_TYPE );
         filter.setIdWorkflow( nIdWorkflow );
-        return _resourceHistoryService.getAllHistoryByFilter( filter ).stream( ).sorted( Comparator.comparing( ResourceHistory::getCreationDate ) )
+        return sortHistory( _resourceHistoryService.getAllHistoryByFilter( filter ) );
+    }
+
+    /**
+     * Sort the history of a resource from the first action to the last one. The date has a precision of one second: the id gives the order of
+     * the actions done in the same second.
+     *
+     * @param listResourceHistory
+     *            the history, in any order
+     * @return the sorted history
+     */
+    static List<ResourceHistory> sortHistory( Collection<ResourceHistory> listResourceHistory )
+    {
+        return listResourceHistory.stream( ).sorted( Comparator.comparing( ResourceHistory::getCreationDate ).thenComparingInt( ResourceHistory::getId ) )
                 .collect( Collectors.toList( ) );
     }
 
